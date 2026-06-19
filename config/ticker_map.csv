@@ -1,0 +1,17 @@
+name,display_name,class,source,ticker,currency,is_rate,note
+SP500,S&P 500,EQ,yfinance,^GSPC,USD,false,direct index
+SP500_ETF,S&P 500 ETF (SPY),EQ,yfinance,SPY,USD,false,near-duplicate of SP500 for redundant-ETF demo (§8)
+SP_MIDCAP_400,S&P MidCap 400,EQ,yfinance,^MID,USD,false,direct index
+NASDAQ_100,Nasdaq 100,EQ,yfinance,^NDX,USD,false,direct index
+RUSSELL_2000,Russell 2000,EQ,yfinance,^RUT,USD,false,direct index
+FTSE_100,FTSE 100,EQ,yfinance,^FTSE,GBP,false,local-currency GBP; converted to USD if fx.convert_to_usd
+MSCI_EM,MSCI Emerging Markets,EQ,yfinance,EEM,USD,false,ETF proxy
+MSCI_EAFE,MSCI EAFE,EQ,yfinance,EFA,USD,false,ETF proxy
+RUSSELL_1000_GROWTH,Russell 1000 Growth,EQ,yfinance,IWF,USD,false,ETF proxy
+DJ_US_REAL_ESTATE,DJ US Real Estate TR,EQ,yfinance,IYR,USD,false,ETF proxy for DJUSRET
+US_AGG,US Aggregate Bond,FI,yfinance,AGG,USD,false,ETF proxy
+US_HIGH_YIELD,US High Yield,FI,yfinance,HYG,USD,false,ETF proxy
+LF97TRUU,Bloomberg US Corp HY TR,FI,override,,USD,false,not on yfinance; HYG/JNK fallback proxy
+LD07TRUU,Bloomberg US Agg/Credit TR,FI,override,,USD,false,not on yfinance
+SHORT_RATE,3M short rate (LIBOR successor),FI,override,,USD,true,RATE not price; SOFR/T-bill; do not pct_change (§4.2)
+GBPUSD,GBP/USD FX rate,FX,yfinance,GBPUSD=X,USD,false,used to convert FTSE_100 to USD

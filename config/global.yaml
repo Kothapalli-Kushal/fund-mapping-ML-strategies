@@ -1,0 +1,66 @@
+# Global configuration for the VA fund-mapping pipeline.
+# These are defaults; per-fund files in config/funds/ override nothing here
+# except where noted (selection / incumbent live per-fund).
+
+# ---- Data / returns ----
+frequency: monthly          # daily | weekly | monthly  (resample of Adj Close)
+return_type: simple         # simple | log
+price_field: Adj Close      # yfinance auto-adjusts; see data.py
+start: "2007-01-01"         # pull window start (covers GFC for stress regimes)
+end: null                   # null => today
+
+# Missing-data policy applied after aligning all series on a common calendar.
+missing_policy:
+  method: ffill             # ffill | drop
+  max_ffill: 2              # max consecutive periods to forward-fill before dropping
+  min_obs: 24               # minimum aligned observations required to run a fund
+
+# ---- FX policy (§4.2) ----
+fx:
+  convert_to_usd: true      # multiply local-currency proxies (e.g. ^FTSE GBP) by FX
+  base_currency: USD
+
+# ---- Cash / rate leg (§4.2) ----
+# LIBOR is discontinued; default the short-rate leg to a T-bill ETF proxy.
+rate_leg:
+  periods_per_year:         # used to convert annualized rate levels to per-period
+    daily: 252
+    weekly: 52
+    monthly: 12
+
+# ---- Walk-forward backtest (§8) ----
+backtest:
+  scheme: expanding         # expanding | rolling
+  train_min: 36             # minimum train periods before first OOS block
+  train_window: 60          # used only when scheme == rolling
+  test_size: 12             # OOS block length (periods) per step
+  step: 12                  # how far to roll the origin each iteration
+
+# ---- Time-series CV for hyperparameter tuning (§7) ----
+cv:
+  n_splits: 4
+  embargo: 1                # purge/embargo periods at each train/val boundary
+  downside_quantile: 0.10   # "worst 10% of periods" defines the left tail
+  downside_blend: 0.5       # score = blend*downside_TE + (1-blend)*symmetric_TE
+  one_se_rule: true
+
+# ---- Model C penalty grid (§7) ----
+elastic_net:
+  alpha_grid: [0.1, 0.3, 0.5, 0.7, 0.9]   # biased low per §5
+  lambda_grid: null         # null => log-spaced path generated in tuning.py
+  n_lambda: 20
+  lambda_min_ratio: 1.0e-4
+  relaxed_simplex: false    # §5: if true, drop hard sum(w)=1 so L1 becomes active
+
+# ---- Solver ----
+solver:
+  name: auto                # auto | OSQP | CLARABEL | SCS | ECOS
+  warm_start: true
+
+# ---- Execution ----
+parallel:
+  n_jobs: -1                # joblib: -1 => all cores
+cache:
+  weights: true             # cache fitted weights per (fund, window)
+
+seed: 12345
